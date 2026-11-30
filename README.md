@@ -4,7 +4,7 @@
 
 Built by Yahya Zia · InDigitual Ventures · Version **1.0.24**
 
-[Install](#install) · [Set up a fictional applicant](#set-up-a-fictional-applicant) · [Run the demo](#run-the-demo) · [Record your own walkthrough](#record-your-own-walkthrough) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [Set up a fictional applicant](#set-up-a-fictional-applicant) · [Try the workflow shown in the video](#try-the-workflow-shown-in-the-video) · [Get updates](#get-the-latest-version) · [Troubleshooting](#troubleshooting)
 
 ## Install
 
@@ -39,12 +39,13 @@ Choose **one** path. Use desktop Google Chrome **139 or newer**. A fresh Chrome 
 1. Obtain the **private judge ZIP** through the organizer's private testing instructions. It is deliberately not published here. No terminal, Node.js installation, or personal API key is needed for this path.
 2. Extract it into a folder you will keep. Open that folder and locate **`manifest.json`, `panel.html`, and `background.js` together**. Continue to **C** with that folder. Do not share or record the ZIP contents; the package contains a judging credential.
 
-### C. Load it in Chrome
+### C. Install, turn on, and open Job CoPilot
 
-1. Type **`chrome://extensions`** in Chrome's address bar. Turn on **Developer mode** at the upper right.
+1. Click Chrome’s **⋮** menu (upper right) → **Extensions → Manage extensions**. Shortcut: enter `chrome://extensions` in the address bar. Turn on **Developer mode** at the upper right so **Load unpacked** appears.
 2. Click **Load unpacked**. Select the **folder**, not a ZIP, resume, or individual manifest. On Windows, press **Ctrl+L** in the folder picker, paste the folder path, press **Enter**, then click **Select Folder**.
-3. Open a regular browser tab. Click the **puzzle-piece** toolbar icon, pin **Job CoPilot**, then click its icon to open the side panel.
-4. Scroll to the panel footer. It should say **Public** or **Private Judge**. If both builds are installed, disable the one you are not testing on `chrome://extensions`; their icons look alike.
+3. On **Manage extensions**, find the **InDigitual Ventures — Job CoPilot** card (judges: select the one ending in **Private Judge**). Make sure the switch on that card is **On**. This switch enables the extension; it is separate from **Developer mode**.
+4. Open a regular web page in a new tab. Click the **Extensions** puzzle-piece icon next to the address bar, then the **pin** next to the correct Job CoPilot entry. Click the newly pinned **Job CoPilot** toolbar icon. Its side panel should open on the right with **Apply** and **My details**.
+5. Scroll to the panel footer. It should say **Public** or **Private Judge**. If both builds are installed, disable the one you are not testing on `chrome://extensions`; their icons look alike.
 
 **Installed successfully?** The side panel opens and shows **Apply** and **My details**. Installation alone does not prove Nano is available or that a cloud request succeeded.
 
@@ -62,7 +63,9 @@ Choose **one** path. Use desktop Google Chrome **139 or newer**. A fresh Chrome 
 3. In **My details → Resumes**, choose the DOCX files. Confirm the panel reports the expected number of **offline copies**. You can store up to five.
 4. Under **Common application details**, enter fictional values such as **Avery Lane**, **avery@example.com**, and **202-555-0147**. Click **Save my details**. Avoid using real contact details or client information when recording.
 
-## Run the demo
+## Try the workflow shown in the video
+
+**For judges:** Watch the demo video in the Devpost submission, then use the steps below to try the same workflow yourself. You do not need to record anything or submit a real application. Use the fictional Northstar Health page even if the video shows a different posting.
 
 Use the included **Northstar Health** job, not a real employer. The fictional page does not submit applications. The extension can still make an actual AI request in the private judge build.
 
@@ -78,19 +81,15 @@ Use the included **Northstar Health** job, not a real employer. The fictional pa
 
 **What goes online?** The three-excerpt preview applies to a **rewrite**. The judge build also has a separate **matching fallback**: when local matching fails, cloud Gemini can process the job description and professional resume text. Do not use confidential resumes to test that path. The extension does not maintain a submitted-application history.
 
-## Record your own walkthrough
+## Get the latest version
 
-Aim for **2:15–2:40**. Record the Chrome window at **1920×1080, 30 fps** with the fictional job on the left and the enlarged extension panel on the right. Make a 10-second test first and play it back: both the page and panel must be readable. Hide bookmarks, notifications, and personal profile details; import the fictional files before recording if the file picker would reveal private folders.
+Unpacked extensions do **not** update just because you click **Reload**. First get the new files:
 
-| Time | Record this live | Narration cue |
-| --- | --- | --- |
-| **0:00–0:25** | Show Northstar and the fictional resumes saved in **My details**. | “I keep different resumes for different jobs. I only need to set them up once.” |
-| **0:25–0:55** | Review the job, then show the recommendation and actual inference badge. | Explain why the recommended resume fits this posting. |
-| **0:55–1:35** | Hold on the rewrite consent preview. Approve the fictional excerpts, then show the returned wording and actual badge. | “I can see what would leave my device before I approve it.” Only say the cloud ran if the result says **IN CLOUD**. |
-| **1:35–2:05** | Confirm an edit, select the tailored copy, attach it, and show the filename. | “Choosing a resume and sending it to the form are separate actions.” |
-| **2:05–2:35** | Fill the form. Show one unknown question, the human answer, and the next step. End at review. | “Job CoPilot asks instead of guessing. I review the answers. I press Submit.” Do not click Submit for the video. |
+- **Public install using Git:** Open a terminal in your existing `job-copilot` folder. Run `git pull --ff-only`, then `npm ci`, then `npm run verify`. This rebuilds the same `dist` folder Chrome already uses.
+- **Public install using GitHub’s source ZIP:** Download the [latest source from main](https://github.com/YzSolutions/job-copilot/archive/refs/heads/main.zip), extract it, and repeat the build steps in **A**. If the new `dist` is in a different folder, use **Load unpacked** on that new folder and turn off the older card.
+- **Private judge install:** Get the updated private ZIP from the organizer. Extract it into the existing private extension folder, replacing the old build files. Do not replace it with the public ZIP.
 
-**Before sharing:** Play it once muted. Can a viewer tell which resume was recommended, what the applicant approved, and where the human took over? Check pauses and single frames for private text. Never show a judge token, private ZIP contents, or real applicant details.
+Then go to **⋮ → Extensions → Manage extensions**, click the **Reload** (circular arrow) on the correct Job CoPilot card, refresh the fictional test tab, and reopen the side panel. Check the footer for the expected version **and** build label.
 
 ## Troubleshooting
 
@@ -101,7 +100,6 @@ Aim for **2:15–2:40**. Record the Chrome window at **1920×1080, 30 fps** with
 | **Nano is unavailable or downloading** | Check **AI status and test result**. Chrome's minimum extension version does not guarantee device-model support. Allow an initial model download to finish if offered. Use fictional data if testing the judge fallback. |
 | **Wording is not linked to a stored resume** | Import a fictional DOCX in **My details**, review Northstar again, then **Refresh resume suggestions**. Generate a new rewrite from the imported passage. Do **not** click **Load fictional judge demo** during the file-export test: that loads standalone sample text. |
 | **Review is shown but a field is empty** | Inspect the actual form. Re-review the active job and run **Fill application**; do not treat the progress bar as proof of completion. |
-| **Testing updated code** | Rebuild with `npm run verify`, click **Reload** on the public extension card, refresh the test tab, and reopen the panel. For judges, reload the extracted updated **judge** package instead. |
 
 ## More information
 
