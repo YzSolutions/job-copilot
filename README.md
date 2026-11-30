@@ -8,6 +8,17 @@ Built by Yahya Zia · InDigitual Ventures · Version **1.0.24**
 
 ## Install
 
+**Quick install (no build needed):** [Download the public extension ZIP](https://github.com/YzSolutions/job-copilot/releases/download/v1.0.24/indigitual-hybrid-job-copilot-1.0.24.zip), extract it, and follow section C below. For cloud testing, extract the Private Judge ZIP from the private judging instructions instead. Use fictional data for both tests.
+
+### Test each AI path
+
+After installation, complete **Set up a fictional applicant** below. Open the fictional test page and click **Review this page**.
+
+| Test | Steps | Successful result |
+| --- | --- | --- |
+| Local matching (public build) | On a Nano-capable computer, click **Refresh resume suggestions**. | A recommended resume and **ON DEVICE**. An unavailable model is not a successful local test. |
+| Cloud tailoring (Private Judge build) | Select **Cloud first**, click **Prepare improved wording**, check the excerpts, then click **Approve online request**. | A proposed rewrite and **IN CLOUD**. **ON DEVICE** indicates local processing, not a successful cloud test. |
+
 Choose **one** path. Use desktop Google Chrome **139 or newer**. A fresh Chrome profile is recommended for testing so personal resumes, saved answers, bookmarks, and autofill suggestions stay out of the demo.
 
 | What you have | Start here | AI available |
