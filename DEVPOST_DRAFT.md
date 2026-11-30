@@ -2,7 +2,7 @@
 
 ## Elevator pitch
 
-Privacy-first Chrome extension that matches résumés on-device, sends only approved sections to cloud AI, autofills applications, and tracks outcomes.
+Privacy-first Chrome extension that matches résumés on-device, sends only approved sections to cloud AI, and autofills applications up to your final Submit.
 
 ## Project story
 
@@ -14,7 +14,7 @@ Job seekers repeatedly share the same sensitive information across application s
 
 Job Copilot is a Chrome side-panel extension built around two explicit AI paths. It reads a user-reviewed job page and compares up to five locally stored résumé variants with Gemini Nano on-device, labeling the verified result `ON DEVICE`. It can also scan visible application fields, preview local candidate-vault matches, and fill only after approval without overwriting answers or submitting. When stronger cloud reasoning is useful, the user supplies only relevant job requirements, one résumé section, and verified evidence. The extension shows that exact payload before consent. Only after approval does Firebase AI Logic rewrite the selected section and label the result `IN CLOUD`. The extension never silently falls back from local AI to cloud AI.
 
-The hackathon MVP makes the privacy boundary visible across résumé matching, application autofill, local outcome tracking, selective cloud tailoring, and local DOCX export.
+The hackathon MVP makes the privacy boundary visible across résumé matching, application autofill, selective cloud tailoring, and local DOCX export.
 
 ### How we built it
 
@@ -32,7 +32,6 @@ The largest challenge is App Check inside a packaged Manifest V3 extension. The 
 - Made the inference source and minimized cloud payload visible in the interface.
 - Kept identity, contact, citizenship, sponsorship, clearance, veteran, disability, demographic, and EEO data out of the cloud request.
 - Added user-reviewed local autofill that excludes demographic and EEO questions, preserves existing answers, and never submits.
-- Added a local application tracker with duplicate prevention and explicit outcome updates.
 - Added fail-closed local DOCX generation that changes only the approved section in a downloaded copy.
 - Added automated validation for prompt privacy, response binding, unknown résumé rejection, and fractional score normalization.
 
