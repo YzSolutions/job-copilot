@@ -61,7 +61,7 @@ Choose **one** path. Use desktop Google Chrome **139 or newer**. A fresh Chrome 
 
 2. Optional: create **Avery Lane - Technical Delivery.docx** with this contrasting experience: “Coordinated software releases, incident response, and infrastructure delivery for fictional retail clients.” Two files make the recommendation easier to demonstrate; one is enough to test export.
 3. In **My details → Resumes**, choose the DOCX files. Confirm the panel reports the expected number of **offline copies**. You can store up to five.
-4. Under **Common application details**, enter fictional values such as **Avery Lane**, **avery@example.com**, and **202-555-0147**. Click **Save my details**. Avoid using real contact details or client information when recording.
+4. Under **Common application details**, enter fictional values such as **Avery Lane**, **avery@example.com**, and **202-555-0147**. Click **Save my details**. Avoid using real contact details or client information when testing.
 
 ## Try the workflow shown in the video
 
@@ -78,6 +78,16 @@ Use the included **Northstar Health** job, not a real employer. The fictional pa
 | **5 · Fill and review** | Click **Fill application**. Follow the prompt when it encounters a question it cannot answer. | Check the known fields on the page. Answer the missing question where prompted and watch for the next step. Stop at **Review application** and verify the actual fields. Final Submit belongs to the applicant. |
 
 **Skipping a rewrite?** Click **Use original resume**, then continue with upload and fill. For the **public build**, use Nano for suggestions and rewriting; the cloud consent sequence requires the private judge build.
+
+### If local or cloud AI is unavailable
+
+Use the **Resume AI mode** switch at the top of the side panel for **rewriting**:
+
+- **Local rewrite not working?** In the **Private Judge** build, select **Cloud first**, click **Prepare improved wording**, review the excerpts, then choose **Approve online request**. A successful cloud result shows **IN CLOUD**.
+- **Cloud rewrite not working?** Job CoPilot tries on-device Nano automatically when a cloud rewrite fails. If no wording appears, select **Local only** and click **Prepare improved wording** again. A successful local result shows **ON DEVICE**.
+- **Neither works?** Choose **Use original resume** to skip rewriting. The **Public** build cannot switch to cloud.
+
+Read the badge **after the proposed wording appears**: “Local AI: available” describes the device, not which model produced the result. Resume **matching** is separate: it starts locally and can fall back to cloud automatically in the judge build.
 
 **What goes online?** The three-excerpt preview applies to a **rewrite**. The judge build also has a separate **matching fallback**: when local matching fails, cloud Gemini can process the job description and professional resume text. Do not use confidential resumes to test that path. The extension does not maintain a submitted-application history.
 
