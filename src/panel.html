@@ -1,204 +1,243 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hybrid Job Copilot</title>
+    <title>Job CoPilot</title>
     <link rel="stylesheet" href="panel.css" />
   </head>
   <body>
+    <header class="app-header">
+      <div>
+        <h1>Job CoPilot</h1>
+        <p class="brand">by InDigitual Ventures</p>
+      </div>
+      <fieldset class="mode-toggle" aria-label="Resume AI mode">
+        <legend>Resume AI mode</legend>
+        <label><input type="radio" name="ai-mode" value="online" checked /> Cloud first</label>
+        <label><input type="radio" name="ai-mode" value="offline" /> Local only</label>
+      </fieldset>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Job CoPilot sections">
+      <button id="tab-apply" type="button" role="tab" aria-selected="true" aria-controls="panel-apply" data-tab="apply">Apply</button>
+      <button id="tab-profile" type="button" role="tab" aria-selected="false" aria-controls="panel-profile" data-tab="profile">My details</button>
+    </nav>
+
     <main>
-      <p class="eyebrow">INDIGITUAL VENTURES</p>
-      <h1>Private by default.<br />Powerful by choice.</h1>
-      <p class="lede">Match résumés locally. Send only an approved section when stronger cloud reasoning is needed.</p>
+      <section id="panel-apply" class="tab-panel" role="tabpanel" aria-labelledby="tab-apply" data-panel="apply">
+        <header class="page-intro">
+          <h2>Apply to this job</h2>
+          <p>Review the job, consider resume improvements, select and upload a resume, then let Job CoPilot fill the application up to the final Submit button.</p>
+        </header>
 
-      <section class="status" aria-label="AI status">
-        <span id="source-badge" data-source="NOT_RUN">NOT RUN</span>
-        <span>Gemini Nano: <strong id="nano-status">checking…</strong></span>
-      </section>
-
-      <p id="setup-message" class="notice" hidden>Firebase setup is required before inference tests can run.</p>
-      <p id="route-message" class="notice" hidden></p>
-      <button id="cloud-fallback" type="button" class="secondary" hidden>Review the separate cloud option</button>
-
-      <section class="card">
-        <p class="step">CURRENT JOB · LOCAL ONLY</p>
-        <h2>Read this job page</h2>
-        <p>Job text is read only when you click. Review it before local résumé matching; it is not sent to cloud AI.</p>
-        <button id="read-job" type="button">Read current job page</button>
-        <form id="current-job" hidden>
-          <label for="job-title">Job title</label>
-          <input id="job-title" name="title" />
-          <label for="job-company">Company</label>
-          <input id="job-company" name="company" />
-          <label for="job-description">Job description</label>
-          <textarea id="job-description" name="description" rows="9"></textarea>
-          <input id="job-source-url" name="sourceUrl" type="hidden" />
-          <button type="submit">Save reviewed job locally</button>
-        </form>
-        <p id="job-status" class="file-status" aria-live="polite">No job page saved yet.</p>
-      </section>
-
-      <section class="card">
-        <p class="step">YOUR RÉSUMÉS · LOCAL ONLY</p>
-        <h2>Load up to five DOCX résumés</h2>
-        <p>The files are read and stored by this Chrome profile. Uploading them here does not send them to Firebase or Gemini Cloud.</p>
-        <input id="resume-files" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple />
-        <p id="resume-status" class="file-status">Fictional demo résumés are active.</p>
-      </section>
-
-      <section class="card">
-        <p class="step">CANDIDATE VAULT · LOCAL ONLY</p>
-        <h2>Save reusable application details</h2>
-        <p>These details stay in this Chrome profile. They are not included in résumé analysis or cloud requests.</p>
-        <form id="candidate-vault">
-          <label for="vault-full-name">Full name</label>
-          <input id="vault-full-name" name="fullName" autocomplete="name" />
-
-          <label for="vault-email">Application email</label>
-          <input id="vault-email" name="email" type="email" autocomplete="email" />
-
-          <label for="vault-phone">Phone</label>
-          <input id="vault-phone" name="phone" type="tel" autocomplete="tel" />
-
-          <label for="vault-street-address">Street address</label>
-          <input id="vault-street-address" name="streetAddress" autocomplete="street-address" />
-
-          <div class="field-grid">
-            <div>
-              <label for="vault-city">City</label>
-              <input id="vault-city" name="city" autocomplete="address-level2" />
-            </div>
-            <div>
-              <label for="vault-state">State</label>
-              <input id="vault-state" name="state" autocomplete="address-level1" />
-            </div>
+        <nav class="workflow-progress" aria-label="Application progress">
+          <div class="progress-summary">
+            <strong id="progress-status">Step 1 of 5 · Review job</strong>
+            <span id="progress-next">Next: read the open job page</span>
           </div>
+          <progress id="workflow-progress" max="5" value="1">Step 1 of 5</progress>
+          <ol id="progress-steps">
+            <li data-progress-step="1" data-state="current" aria-current="step"><span>1</span>Job</li>
+            <li data-progress-step="2" data-state="upcoming"><span>2</span>Improve</li>
+            <li data-progress-step="3" data-state="upcoming"><span>3</span>Resume</li>
+            <li data-progress-step="4" data-state="upcoming"><span>4</span>Fill</li>
+            <li data-progress-step="5" data-state="upcoming"><span>5</span>Review</li>
+          </ol>
+        </nav>
 
-          <label for="vault-postal-code">Postal code</label>
-          <input id="vault-postal-code" name="postalCode" autocomplete="postal-code" />
+        <ol class="workflow" aria-label="Application steps">
+          <li class="workflow-step" id="step-review">
+            <div class="step-heading">
+              <span class="step-number" aria-hidden="true">1</span>
+              <div>
+                <h3>Review this page</h3>
+                <p>Reads the open job and saves it locally for this application.</p>
+              </div>
+            </div>
+            <button id="read-job" type="button">Review this page</button>
+            <p id="job-status" class="inline-status" aria-live="polite">No job reviewed yet.</p>
+            <details class="edit-details">
+              <summary>Check or edit the job details</summary>
+              <form id="current-job" hidden>
+                <label for="job-title">Job title</label>
+                <input id="job-title" name="title" />
+                <label for="job-company">Company</label>
+                <input id="job-company" name="company" />
+                <label for="job-description">Job description</label>
+                <textarea id="job-description" name="description" rows="8"></textarea>
+                <input id="job-source-url" name="sourceUrl" type="hidden" />
+                <button type="submit" class="secondary">Save changes</button>
+              </form>
+            </details>
+          </li>
 
-          <label for="vault-work-authorization">Work authorization</label>
-          <input id="vault-work-authorization" name="workAuthorization" placeholder="Example: U.S. citizen" />
+          <li class="workflow-step optional" id="improvement-section">
+            <div class="step-heading">
+              <span class="step-number" aria-hidden="true">2</span>
+              <div>
+                <h3>Review resume suggestions</h3>
+                <p id="improvement-mode-note">Job CoPilot recommends a resume and areas to strengthen. You can skip changes and use the original.</p>
+              </div>
+            </div>
+            <button id="run-local" type="button" class="secondary">Refresh resume suggestions</button>
+            <button id="use-original-resume" type="button" class="secondary" disabled>Use original resume</button>
+            <p id="resume-recommendation" class="inline-status" aria-live="polite">Review the job to get a resume recommendation.</p>
+            <div id="candidate-insights" class="insight" hidden>
+              <h4>Suggested improvements</h4>
+              <pre id="candidate-profile"></pre>
+            </div>
 
-          <label for="vault-sponsorship">Requires sponsorship?</label>
-          <select id="vault-sponsorship" name="sponsorship">
-            <option value="">Choose an answer</option>
-            <option value="No">No</option>
-            <option value="Yes">Yes</option>
-          </select>
+            <div id="cloud-tools">
+              <form id="cloud-tailoring">
+                <label for="tailor-job-requirements">Relevant job requirements</label>
+                <textarea id="tailor-job-requirements" name="jobRequirements" rows="4" maxlength="6000" required></textarea>
+                <label for="tailor-resume-section">Resume section to improve</label>
+                <textarea id="tailor-resume-section" name="sectionText" rows="5" maxlength="6000" required></textarea>
+                <label for="tailor-evidence">Verified experience the rewrite may use</label>
+                <textarea id="tailor-evidence" name="verifiedEvidence" rows="4" maxlength="4000" required></textarea>
+                <button id="load-cloud-demo" type="button" class="secondary">Load fictional judge demo</button>
+                <button id="run-cloud" type="submit">Prepare improved wording</button>
+              </form>
+              <p id="cloud-status" class="inline-status" aria-live="polite">Nothing has been sent online.</p>
+              <button id="download-resume" type="button" class="secondary" disabled>Confirm changes and create resume</button>
+              <p id="export-status" class="inline-status" aria-live="polite">Prepare improved wording, review it, then confirm the changes to create a new DOCX.</p>
+            </div>
 
-          <label for="vault-clearance">Clearance</label>
-          <input id="vault-clearance" name="clearance" placeholder="Example: Active Public Trust" />
+            <details class="system-details">
+              <summary>AI status and test result</summary>
+              <section class="ai-status" aria-label="AI status">
+                <span id="source-badge" data-source="NOT_RUN">NOT RUN</span>
+                <span>Local AI: <strong id="nano-status">checking…</strong></span>
+              </section>
+              <p id="setup-message" class="notice" hidden></p>
+              <p id="route-message" class="notice" hidden></p>
+              <button id="cloud-fallback" type="button" class="secondary" hidden>Use Online AI instead</button>
+              <button id="open-judge-demo" type="button" class="secondary">Open fictional test page</button>
+              <p id="local-description" class="quiet">Your resumes will be compared locally to the reviewed job.</p>
+              <pre id="result">No resume check run yet.</pre>
+            </details>
+          </li>
 
-          <label for="vault-linkedin">LinkedIn URL</label>
-          <input id="vault-linkedin" name="linkedInUrl" type="url" autocomplete="url" />
+          <li class="workflow-step" id="step-resume">
+            <div class="step-heading">
+              <span class="step-number" aria-hidden="true">3</span>
+              <div>
+                <h3>Select and upload a resume</h3>
+                <p>Use the recommendation or choose another resume. Selecting a resume does not upload it.</p>
+              </div>
+            </div>
+            <label for="application-resume">Resume for this job</label>
+            <select id="application-resume"><option value="">Choose a resume</option></select>
+            <button id="upload-application-resume" type="button" disabled>Upload selected resume</button>
+            <p id="resume-upload-status" class="inline-status" aria-live="polite">Select a resume, then choose Upload selected resume.</p>
+          </li>
 
-          <label for="vault-salary">Salary target</label>
-          <input id="vault-salary" name="desiredSalary" placeholder="Example: $170,000" />
+          <li class="workflow-step" id="step-fill">
+            <div class="step-heading">
+              <span class="step-number" aria-hidden="true">4</span>
+              <div>
+                <h3>Fill the application</h3>
+                <p>Fills saved answers, asks you anything new, learns reusable answers locally, and continues automatically. Login and CAPTCHA stay with you.</p>
+              </div>
+            </div>
+            <button id="run-guided-application" type="button" disabled>Fill application</button>
+            <p id="autofill-status" class="inline-status" aria-live="polite">Review this page and choose a resume to begin.</p>
+          </li>
+        </ol>
 
-          <label for="vault-start-date">Available start date</label>
-          <input id="vault-start-date" name="availableStartDate" type="date" />
-
-          <label for="vault-relocate">Willing to relocate?</label>
-          <select id="vault-relocate" name="willingToRelocate">
-            <option value="">Choose an answer</option>
-            <option value="No">No</option>
-            <option value="Yes">Yes</option>
-          </select>
-
-          <label for="vault-travel">Travel preference</label>
-          <input id="vault-travel" name="travelPreference" placeholder="Example: Up to 10%" />
-
-          <button type="submit">Save locally</button>
-        </form>
-        <p id="vault-status" class="file-status" aria-live="polite">No candidate details saved yet.</p>
+        <section class="ready-note" id="step-review-submit">
+          <strong>Final Submit is always yours.</strong>
+          <p>When Job CoPilot reaches review, check the application on the job site and click Submit yourself.</p>
+        </section>
       </section>
 
-      <section class="card">
-        <p class="step">APPLICATION · LOCAL ONLY</p>
-        <h2>Review application autofill</h2>
-        <p>Scan visible form fields, review every proposed value, then choose whether to fill them. Existing answers, demographic questions, and the Submit button are never touched.</p>
-        <button id="scan-autofill" type="button">Scan application form</button>
-        <p id="autofill-status" class="file-status" aria-live="polite">No application form scanned yet.</p>
+      <section id="panel-profile" class="tab-panel" role="tabpanel" aria-labelledby="tab-profile" data-panel="profile" hidden>
+        <header class="page-intro">
+          <h2>My details</h2>
+          <p>Set these up once. New application answers are saved here automatically and stay in this Chrome profile.</p>
+        </header>
+
+        <section class="settings-section">
+          <h3>Resumes</h3>
+          <p>Load up to five DOCX resumes. Complete copies are saved offline and used for application uploads.</p>
+          <label for="resume-files">Choose resume files</label>
+          <input id="resume-files" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple />
+          <p id="resume-status" class="inline-status" aria-live="polite">No resumes loaded yet.</p>
+        </section>
+
+        <section class="settings-section">
+          <h3>Common application details</h3>
+          <form id="candidate-vault">
+            <label for="vault-full-name">Full name</label>
+            <input id="vault-full-name" name="fullName" autocomplete="name" />
+            <label for="vault-email">Application email</label>
+            <input id="vault-email" name="email" type="email" autocomplete="email" />
+            <label for="vault-phone">Phone</label>
+            <input id="vault-phone" name="phone" type="tel" autocomplete="tel" />
+            <label for="vault-street-address">Street address</label>
+            <input id="vault-street-address" name="streetAddress" autocomplete="street-address" />
+            <div class="field-grid">
+              <div>
+                <label for="vault-city">City</label>
+                <input id="vault-city" name="city" autocomplete="address-level2" />
+              </div>
+              <div>
+                <label for="vault-state">State</label>
+                <input id="vault-state" name="state" autocomplete="address-level1" />
+              </div>
+            </div>
+            <label for="vault-postal-code">Postal code</label>
+            <input id="vault-postal-code" name="postalCode" autocomplete="postal-code" />
+            <label for="vault-country">Country</label>
+            <input id="vault-country" name="country" autocomplete="country-name" placeholder="Example: United States" />
+            <label for="vault-work-authorization">Work authorization</label>
+            <input id="vault-work-authorization" name="workAuthorization" placeholder="Example: U.S. citizen" />
+            <label for="vault-sponsorship">Requires sponsorship?</label>
+            <select id="vault-sponsorship" name="sponsorship">
+              <option value="">Choose an answer</option>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+            <label for="vault-clearance">Clearance</label>
+            <input id="vault-clearance" name="clearance" placeholder="Example: Active Public Trust" />
+            <label for="vault-linkedin">LinkedIn URL</label>
+            <input id="vault-linkedin" name="linkedInUrl" type="url" autocomplete="url" />
+            <label for="vault-salary">Salary target</label>
+            <input id="vault-salary" name="desiredSalary" placeholder="Example: $170,000" />
+            <label for="vault-start-date">Available start date</label>
+            <input id="vault-start-date" name="availableStartDate" type="date" />
+            <label for="vault-relocate">Willing to relocate?</label>
+            <select id="vault-relocate" name="willingToRelocate">
+              <option value="">Choose an answer</option>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+            <label for="vault-travel">Travel preference</label>
+            <input id="vault-travel" name="travelPreference" placeholder="Example: Up to 10%" />
+            <button type="submit">Save my details</button>
+          </form>
+          <p id="vault-status" class="inline-status" aria-live="polite">No candidate details saved yet.</p>
+        </section>
+
+        <section class="settings-section">
+          <h3>Remembered answers</h3>
+          <p id="saved-answers-status" class="inline-status" aria-live="polite">No additional application answers saved yet.</p>
+          <p class="quiet">When a job asks something new, answer it on the job site. Job CoPilot saves it locally, continues automatically, and reuses it next time. Veteran status, disability, and race or ethnicity answers remain on this device and are never sent to AI.</p>
+        </section>
       </section>
 
-      <section class="card">
-        <p class="step">TRACKER · LOCAL ONLY</p>
-        <h2>Track application outcomes</h2>
-        <p>After you submit an application, record the reviewed job here. Its status and source stay in this Chrome profile.</p>
-        <button id="record-application" type="button">Record current job as applied</button>
-        <p id="application-status" class="file-status" aria-live="polite">No applications recorded yet.</p>
-        <ul id="application-list" class="application-list" aria-label="Tracked applications"></ul>
-      </section>
-
-      <section class="card">
-        <p class="step">01 · LOCAL</p>
-        <h2>Learn your experience and choose the strongest résumé</h2>
-        <p id="local-description">Two fictional résumés are compared to a fictional transformation role. No cloud fallback is allowed.</p>
-        <button id="run-local" type="button">Analyze and prepare on device</button>
-        <div id="candidate-insights" hidden>
-          <h3>What local AI learned</h3>
-          <pre id="candidate-profile"></pre>
-        </div>
-      </section>
-
-      <section class="card cloud">
-        <p class="step">02 · WITH PERMISSION</p>
-        <h2>Improve one section</h2>
-        <p>Local AI prepares the exact job requirement, résumé section, and supporting evidence. You can edit them, and nothing is sent until you review and approve the exact request.</p>
-        <form id="cloud-tailoring">
-          <label for="tailor-job-requirements">Relevant job requirements</label>
-          <textarea id="tailor-job-requirements" name="jobRequirements" rows="5" maxlength="6000" required></textarea>
-
-          <label for="tailor-resume-section">One résumé section to improve</label>
-          <textarea id="tailor-resume-section" name="sectionText" rows="6" maxlength="6000" required></textarea>
-
-          <label for="tailor-evidence">Verified evidence the rewrite may use</label>
-          <textarea id="tailor-evidence" name="verifiedEvidence" rows="4" maxlength="4000" required></textarea>
-
-          <button id="load-cloud-demo" type="button" class="secondary">Load fictional judge demo</button>
-          <button id="run-cloud" type="submit">Review exact cloud request</button>
-        </form>
-        <p id="cloud-status" class="file-status" aria-live="polite">No professional content has been sent.</p>
-      </section>
-
-      <section class="card">
-        <p class="step">TAILORED FILE · LOCAL ONLY</p>
-        <h2>Download the approved résumé</h2>
-        <p>The approved rewrite is inserted into a local copy of the selected DOCX. Your original file is never changed.</p>
-        <button id="download-resume" type="button" disabled>Download tailored DOCX</button>
-        <p id="export-status" class="file-status" aria-live="polite">Complete an approved rewrite to prepare a tailored file.</p>
-      </section>
-
-      <section class="result-card" aria-live="polite">
-        <h2>Result</h2>
-        <pre id="result">Run a test to see its verified inference source.</pre>
-      </section>
+      <footer id="build-info" aria-label="Build information"></footer>
     </main>
 
-    <dialog id="cloud-consent">
+    <dialog id="cloud-consent" aria-labelledby="cloud-consent-title">
       <form method="dialog">
-        <p class="step">CLOUD CONSENT</p>
-        <h2>Only this content will leave your device</h2>
+        <h2 id="cloud-consent-title">Approve what goes online</h2>
         <pre id="consent-preview"></pre>
-        <p class="privacy-note">Only the displayed job requirements, résumé section, and verified evidence are included. Known candidate-vault identity values are blocked before this screen.</p>
+        <p class="privacy-note">Only the displayed job requirements, resume section, and verified experience are included. Identity and contact details are blocked.</p>
         <div class="actions">
-          <button value="cancel" class="secondary">Keep it local</button>
-          <button value="approve">Approve cloud request</button>
-        </div>
-      </form>
-    </dialog>
-
-    <dialog id="autofill-consent">
-      <form method="dialog">
-        <p class="step">LOCAL AUTOFILL REVIEW</p>
-        <h2>Fill only these fields?</h2>
-        <pre id="autofill-preview"></pre>
-        <p class="privacy-note">These values stay on this page. Existing answers, demographic and EEO questions, file uploads, checkboxes, and submission controls are excluded.</p>
-        <div class="actions">
-          <button value="cancel" class="secondary">Cancel</button>
-          <button value="approve">Fill reviewed fields</button>
+          <button value="cancel" class="secondary">Keep it offline</button>
+          <button value="approve">Approve online request</button>
         </div>
       </form>
     </dialog>
@@ -206,4 +245,3 @@
     <script type="module" src="panel.js"></script>
   </body>
 </html>
-

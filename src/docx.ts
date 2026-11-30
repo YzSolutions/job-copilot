@@ -2,7 +2,54 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import type { Resume } from "./prompts.js";
 
 const MAX_DOCX_BYTES = 5 * 1024 * 1024;
+const MAX_DOCUMENT_XML_BYTES = 2 * 1024 * 1024;
+const MAX_UNCOMPRESSED_DOCX_BYTES = 25 * 1024 * 1024;
 const MAX_RESUME_TEXT = 25_000;
+
+function unzipDocx(bytes: Uint8Array, fileName: string, documentOnly = false): ReturnType<typeof unzipSync> {
+  try {
+    return unzipSync(bytes, { filter: boundedArchiveFilter(documentOnly) });
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("safety limit")) throw error;
+    throw new Error(`${fileName} is not a readable DOCX file.`);
+  }
+}
+
+function resumeFingerprint(bytes: Uint8Array, fileName: string): string {
+  let hash = 0x811c9dc5;
+  for (const character of fileName.toLocaleLowerCase()) {
+    hash ^= character.charCodeAt(0);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  for (const byte of bytes) {
+    hash ^= byte;
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+function legacyResumeId(fileName: string): string {
+  return fileName
+    .replace(/\.docx$/i, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function boundedArchiveFilter(documentOnly = false): (entry: { name: string; originalSize: number }) => boolean {
+  let totalSize = 0;
+  return (entry) => {
+    totalSize += entry.originalSize;
+    if (totalSize > MAX_UNCOMPRESSED_DOCX_BYTES) throw new Error("The DOCX expands beyond the 25 MB safety limit.");
+    if (entry.name === "word/document.xml" && entry.originalSize > MAX_DOCUMENT_XML_BYTES) {
+      throw new Error("The Word document content expands beyond the 2 MB safety limit.");
+    }
+    return !documentOnly || entry.name === "word/document.xml";
+  };
+}
 
 function decodeXml(text: string): string {
   return text
@@ -73,7 +120,7 @@ function encodedReplacement(text: string): string {
 export function replaceDocxSection(xml: string, originalText: string, proposedText: string): string {
   const source = originalText.trim();
   const replacement = proposedText.trim();
-  if (!source || !replacement) throw new Error("Both the original and tailored résumé sections are required.");
+  if (!source || !replacement) throw new Error("Both the original and tailored resume sections are required.");
   const document = normalizedDocumentText(xml);
   const start = document.text.indexOf(source);
   if (start < 0) throw new Error("The approved original section was not found in this DOCX file.");
@@ -84,12 +131,17 @@ export function replaceDocxSection(xml: string, originalText: string, proposedTe
   if (!matched.length) throw new Error("The approved section does not contain replaceable DOCX text.");
   const first = matched[0];
   const last = matched.at(-1)!;
+  const matchedCharactersByToken = new Map<number, number>();
+  for (const character of matched) {
+    matchedCharactersByToken.set(character.token, (matchedCharactersByToken.get(character.token) ?? 0) + 1);
+  }
+  const replacementToken = [...matchedCharactersByToken].reduce((best, entry) => entry[1] > best[1] ? entry : best)[0];
   let output = xml;
   for (let index = last.token; index >= first.token; index -= 1) {
     const token = document.tokens[index];
     const before = index === first.token ? token.text.slice(0, first.offset) : "";
     const after = index === last.token ? token.text.slice(last.offset + 1) : "";
-    const content = `${encodeXml(before)}${index === first.token ? encodedReplacement(replacement) : ""}${encodeXml(after)}`;
+    const content = `${encodeXml(before)}${index === replacementToken ? encodedReplacement(replacement) : ""}${encodeXml(after)}`;
     output = `${output.slice(0, token.start)}${content}${output.slice(token.end)}`;
   }
   return output;
@@ -98,7 +150,7 @@ export function replaceDocxSection(xml: string, originalText: string, proposedTe
 export function createTailoredDocx(bytes: Uint8Array, fileName: string, originalText: string, proposedText: string): Uint8Array {
   if (!fileName.toLowerCase().endsWith(".docx")) throw new Error(`${fileName} is not a DOCX file.`);
   if (bytes.byteLength > MAX_DOCX_BYTES) throw new Error(`${fileName} is larger than 5 MB.`);
-  const archive = unzipSync(bytes);
+  const archive = unzipDocx(bytes, fileName);
   const document = archive["word/document.xml"];
   if (!document) throw new Error(`${fileName} does not contain a readable Word document.`);
   archive["word/document.xml"] = strToU8(replaceDocxSection(strFromU8(document), originalText, proposedText));
@@ -119,19 +171,17 @@ export function parseDocxBytes(bytes: Uint8Array, fileName: string): Resume {
   if (!fileName.toLowerCase().endsWith(".docx")) throw new Error(`${fileName} is not a DOCX file.`);
   if (bytes.byteLength > MAX_DOCX_BYTES) throw new Error(`${fileName} is larger than 5 MB.`);
 
-  const archive = unzipSync(bytes, {
-    filter: (entry) => entry.name === "word/document.xml"
-  });
+  const archive = unzipDocx(bytes, fileName, true);
   const document = archive["word/document.xml"];
   if (!document) throw new Error(`${fileName} does not contain a readable Word document.`);
 
   const professionalText = extractDocxText(strFromU8(document));
-  if (!professionalText) throw new Error(`${fileName} does not contain readable résumé text.`);
+  if (!professionalText) throw new Error(`${fileName} does not contain readable resume text.`);
   if (professionalText.length > MAX_RESUME_TEXT) throw new Error(`${fileName} contains too much text.`);
 
   const label = fileName.replace(/\.docx$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
-  const id = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return { id, label, professionalText };
+  const id = `resume-${bytes.byteLength.toString(36)}-${resumeFingerprint(bytes, fileName)}`;
+  return { id, label, professionalText, fileName };
 }
 
 export async function parseDocxFile(file: File): Promise<Resume> {
@@ -139,8 +189,15 @@ export async function parseDocxFile(file: File): Promise<Resume> {
 }
 
 export function mergeResumes(existing: Resume[], imported: Resume[]): Resume[] {
-  const importedIds = new Set(imported.map((resume) => resume.id));
-  const merged = [...existing.filter((resume) => !importedIds.has(resume.id)), ...imported];
-  if (merged.length > 5) throw new Error("Keep no more than five local résumés.");
+  const replacedIds = new Set(imported.flatMap((resume) => [resume.id, resume.fileName ? legacyResumeId(resume.fileName) : ""]));
+  const importedFileNames = new Set(imported.map((resume) => resume.fileName?.toLocaleLowerCase()).filter(Boolean));
+  const merged = [
+    ...existing.filter((resume) =>
+      !replacedIds.has(resume.id) &&
+      !(resume.fileName && importedFileNames.has(resume.fileName.toLocaleLowerCase()))
+    ),
+    ...imported
+  ];
+  if (merged.length > 5) throw new Error("Keep no more than five local resumes.");
   return merged;
 }

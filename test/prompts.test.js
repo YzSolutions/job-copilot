@@ -4,6 +4,7 @@ import {
   buildCloudPrompt,
   buildLocalTailoringPlanPrompt,
   cloudRequestContainsKnownPrivateValue,
+  normalizeApprovedResumePatch,
   normalizeCloudTailoringRequest,
   pickBestMatch,
   parseLocalTailoringPlan,
@@ -95,6 +96,26 @@ test("local tailoring plan does not send a broken job-page fragment", () => {
   assert.equal(plan.jobRequirement, job.replace(/\n+/g, " "));
 });
 
+test("local tailoring plan safely falls back to relevant exact excerpts", () => {
+  const resume = {
+    id: "transformation",
+    label: "Transformation",
+    professionalText: "Directed healthcare product strategy and enterprise transformation roadmaps."
+  };
+  const job = "Lead healthcare product strategy and executive transformation roadmaps.";
+  const plan = parseLocalTailoringPlan(JSON.stringify({
+    professionalProfile: "Healthcare transformation leader",
+    skills: ["Product strategy"],
+    jobRequirement: "Operate autonomous robots",
+    sectionText: "Invented technical implementation",
+    verifiedEvidence: "Unverified evidence",
+    reason: "Strong strategic fit"
+  }), job, resume);
+  assert.equal(plan.jobRequirement, job);
+  assert.equal(plan.sectionText, resume.professionalText);
+  assert.equal(plan.verifiedEvidence, resume.professionalText);
+});
+
 test("cloud prompt includes only the explicitly supplied professional section", () => {
   const prompt = buildCloudPrompt({
     jobRequirements: "Lead process transformation",
@@ -127,6 +148,11 @@ test("cloud request blocks known private vault values", () => {
   assert.equal(cloudRequestContainsKnownPrivateValue(request, ["private@example.com"]), true);
   assert.equal(cloudRequestContainsKnownPrivateValue(request, ["unrelated@example.com"]), false);
   assert.equal(cloudRequestContainsKnownPrivateValue({ ...request, jobRequirements: "Public Trust required" }, ["Public Trust"]), false);
+  assert.equal(cloudRequestContainsKnownPrivateValue(
+    { ...request, sectionText: "Business analyst", jobRequirements: "Contact private@example.com" },
+    ["private@example.com"],
+    ["private@example.com"]
+  ), true);
 });
 
 test("match parser rejects an unknown resume", () => {
@@ -163,6 +189,25 @@ test("patch parser rejects a changed original section", () => {
     proposedText: "Improved",
     reason: "Relevant"
   }), "selected-section", "Original"));
+});
+
+test("approved resume patch is bound to one stored resume and reviewed job", () => {
+  assert.deepEqual(normalizeApprovedResumePatch({
+    sectionId: "selected-section",
+    originalText: "Original experience",
+    proposedText: "Tailored experience",
+    reason: "Closer wording",
+    resumeId: "business",
+    jobSourceUrl: "https://example.com/job"
+  }), {
+    sectionId: "selected-section",
+    originalText: "Original experience",
+    proposedText: "Tailored experience",
+    reason: "Closer wording",
+    resumeId: "business",
+    jobSourceUrl: "https://example.com/job"
+  });
+  assert.equal(normalizeApprovedResumePatch({ sectionId: "selected-section", resumeId: "business" }), undefined);
 });
 
 test("best match keeps the highest locally produced score", () => {

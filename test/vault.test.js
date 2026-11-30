@@ -25,6 +25,7 @@ test("candidate vault identifies the remaining local questions", () => {
   assert.ok(missingCandidateVaultFields(vault).includes("phone"));
   assert.ok(missingCandidateVaultFields(vault).includes("salary target"));
   assert.ok(missingCandidateVaultFields(vault).includes("LinkedIn URL"));
+  assert.ok(missingCandidateVaultFields(vault).includes("country"));
 });
 
 test("candidate vault limits stored field length", () => {

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Senior Business Transformation Architect at Northstar Health</title>
+    <style>
+      :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #17372d; background: #edf4f1; }
+      body { margin: 0; }
+      main { width: min(720px, calc(100% - 32px)); margin: 32px auto; }
+      section { background: white; border: 1px solid #d5d0c3; border-radius: 16px; padding: 24px; margin: 20px 0; }
+      h1, h2 { line-height: 1.15; letter-spacing: -.02em; }
+      h1 { font-size: 2rem; }
+      h2 { font-size: 1.5rem; }
+      label { display: block; font-weight: 700; margin: 16px 0 6px; }
+      input, select, textarea, button { box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; }
+      input, select, textarea { border: 1px solid #7b827d; border-radius: 8px; padding: 10px; }
+      textarea { min-height: 110px; }
+      button { margin-top: 20px; border: 0; border-radius: 999px; background: #176b52; color: white; font-weight: 800; cursor: pointer; }
+      button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #bc7018; outline-offset: 2px; }
+      .quiet { color: #52635d; }
+      .resume-input { position: absolute; left: -10000px; }
+      .resume-label { display: block; border: 2px dashed #7b827d; border-radius: 8px; padding: 14px; }
+      [hidden] { display: none !important; }
+    </style>
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"JobPosting","title":"Senior Business Transformation Architect","hiringOrganization":{"@type":"Organization","name":"Northstar Health"},"description":"Lead business architecture, current-state assessment, process redesign, and responsible AI adoption for a fictional healthcare transformation program."}
+    </script>
+  </head>
+  <body>
+    <main>
+      <section>
+        <p class="quiet">Fictional judge test — no employer or external service</p>
+        <h1>Senior Business Transformation Architect</h1>
+        <p><strong>Northstar Health</strong> · Remote, United States</p>
+        <p>Lead business architecture, current-state assessment, process redesign, and responsible AI adoption for a fictional healthcare transformation program.</p>
+      </section>
+
+      <form id="demo-application">
+        <section id="application-step">
+          <h2>Application</h2>
+          <label for="first-name">First name</label>
+          <input id="first-name" name="firstName" autocomplete="given-name" required />
+          <label for="last-name">Last name</label>
+          <input id="last-name" name="lastName" autocomplete="family-name" required />
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" required />
+          <label for="authorization">Are you legally authorized to work in the United States?</label>
+          <select id="authorization" name="workAuthorization" required>
+            <option value="">Choose an answer</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+          <label for="salary">Desired salary</label>
+          <input id="salary" name="desiredSalary" required />
+          <label for="interest">Why are you interested in this role?</label>
+          <textarea id="interest" name="interest" required></textarea>
+          <label for="veteran">Veteran status</label>
+          <select id="veteran" name="veteranStatus">
+            <option value="">Choose an answer</option>
+            <option>I am not a protected veteran</option>
+            <option>I identify as one or more classifications of protected veteran</option>
+            <option>Prefer not to answer</option>
+          </select>
+          <label for="disability">Disability status</label>
+          <select id="disability" name="disabilityStatus">
+            <option value="">Choose an answer</option>
+            <option>Yes</option>
+            <option>No</option>
+            <option>Prefer not to answer</option>
+          </select>
+          <label for="race">Race or ethnicity</label>
+          <select id="race" name="raceEthnicity">
+            <option value="">Choose an answer</option>
+            <option>Asian</option>
+            <option>Black or African American</option>
+            <option>White</option>
+            <option>Two or more races</option>
+            <option>Another race or ethnicity</option>
+            <option>Prefer not to answer</option>
+          </select>
+          <label class="resume-label" for="resume">Resume (DOCX)</label>
+          <input class="resume-input" id="resume" name="resume" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required />
+          <button type="button" id="continue">Continue to Next Step</button>
+        </section>
+
+        <section id="review-step" hidden>
+          <h2 tabindex="-1">Review application</h2>
+          <p>Job CoPilot must stop here. The human owns the final Submit action.</p>
+          <button type="submit">Submit Application</button>
+        </section>
+      </form>
+      <p id="demo-status" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="judge-demo.js"></script>
+  </body>
+</html>

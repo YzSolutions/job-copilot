@@ -6,6 +6,7 @@ export type CandidateVault = {
   city: string;
   state: string;
   postalCode: string;
+  country: string;
   workAuthorization: string;
   sponsorship: string;
   clearance: string;
@@ -24,6 +25,7 @@ export const emptyCandidateVault: CandidateVault = {
   city: "",
   state: "",
   postalCode: "",
+  country: "",
   workAuthorization: "",
   sponsorship: "",
   clearance: "",
@@ -42,6 +44,7 @@ export const candidateVaultQuestionLabels: Record<keyof CandidateVault, string> 
   city: "city",
   state: "state",
   postalCode: "postal code",
+  country: "country",
   workAuthorization: "work authorization",
   sponsorship: "sponsorship",
   clearance: "clearance",

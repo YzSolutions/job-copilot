@@ -1,4 +1,4 @@
-export type Resume = { id: string; label: string; professionalText: string };
+export type Resume = { id: string; label: string; professionalText: string; fileName?: string };
 
 export type MatchResult = {
   recommendedResumeId: string;
@@ -12,6 +12,12 @@ export type ResumePatch = {
   originalText: string;
   proposedText: string;
   reason: string;
+};
+
+export type ApprovedResumePatch = ResumePatch & {
+  resumeId: string;
+  jobSourceUrl: string;
+  exportedFileName?: string;
 };
 
 export type CloudTailoringRequest = {
@@ -97,14 +103,14 @@ export function buildLocalTailoringPlanPrompt(jobDescription: string, resume: Re
   ].join("\n\n");
 }
 
-function groundExcerpt(source: string, excerpt: string, maxLength: number, minLength = 1): string | undefined {
+function groundExcerpt(source: string, excerpt: string, maxLength: number, minLength = 1, joinJobLines = false): string | undefined {
   const normalize = (value: string) => value.replace(/\s+/g, " ").trim().toLocaleLowerCase();
   const normalizedExcerpt = normalize(excerpt);
   if (!normalizedExcerpt) return undefined;
 
   const excerptParts = excerpt.split(/(?<=[.!?])\s+|\n+/).map((item) => item.trim()).filter(Boolean);
   const candidates = [...new Set([
-    ...source.replace(/\n+/g, " ").split(/(?<=[.!?])\s+/),
+    ...(joinJobLines ? source.replace(/\n+/g, " ").split(/(?<=[.!?])\s+/) : []),
     ...source.split(/(?<=[.!?])\s+|\n+/)
   ].map((item) => item.trim()).filter(Boolean))];
   let best: { text: string; score: number; overlap: number } | undefined;
@@ -129,15 +135,20 @@ function groundExcerpt(source: string, excerpt: string, maxLength: number, minLe
 
 export function parseLocalTailoringPlan(text: string, jobDescription: string, resume: Resume): LocalTailoringPlan {
   const value = JSON.parse(text) as Partial<LocalTailoringPlan>;
-  const jobRequirement = typeof value.jobRequirement === "string"
-    ? groundExcerpt(jobDescription, value.jobRequirement, 1500, 40)
+  const modelJobRequirement = typeof value.jobRequirement === "string"
+    ? groundExcerpt(jobDescription, value.jobRequirement, 1500, 40, true)
     : undefined;
-  const sectionText = typeof value.sectionText === "string"
+  const jobRequirement = modelJobRequirement
+    ?? groundExcerpt(jobDescription, resume.professionalText, 1500, 20, true);
+  const modelSectionText = typeof value.sectionText === "string"
     ? groundExcerpt(resume.professionalText, value.sectionText, 2500, 40)
     : undefined;
-  const verifiedEvidence = typeof value.verifiedEvidence === "string"
+  const sectionText = modelSectionText
+    ?? groundExcerpt(resume.professionalText, jobRequirement ?? jobDescription, 2500, 20);
+  const modelVerifiedEvidence = typeof value.verifiedEvidence === "string"
     ? groundExcerpt(resume.professionalText, value.verifiedEvidence, 2000, 40)
     : undefined;
+  const verifiedEvidence = modelVerifiedEvidence ?? sectionText;
   if (
     typeof value.professionalProfile !== "string" ||
     !Array.isArray(value.skills) ||
@@ -149,7 +160,7 @@ export function parseLocalTailoringPlan(text: string, jobDescription: string, re
     value.professionalProfile.length > 2000 ||
     value.skills.length > 30
   ) {
-    throw new Error("The local model returned a tailoring plan that was not grounded in the job and résumé.");
+    throw new Error("The local model returned a tailoring plan that was not grounded in the job and resume.");
   }
   return { ...value, jobRequirement, sectionText, verifiedEvidence } as LocalTailoringPlan;
 }
@@ -166,14 +177,22 @@ export function normalizeCloudTailoringRequest(value: unknown): CloudTailoringRe
     verifiedEvidence: read("verifiedEvidence", 4000)
   };
   if (!request.jobRequirements || !request.sectionText || !request.verifiedEvidence) {
-    throw new Error("Job requirements, one résumé section, and verified evidence are required.");
+    throw new Error("Job requirements, one resume section, and verified evidence are required.");
   }
   return request;
 }
 
-export function cloudRequestContainsKnownPrivateValue(request: CloudTailoringRequest, values: string[]): boolean {
+export function cloudRequestContainsKnownPrivateValue(
+  request: CloudTailoringRequest,
+  values: string[],
+  jobRequirementValues: string[] = []
+): boolean {
   const payload = `${request.sectionText}\n${request.verifiedEvidence}`.toLocaleLowerCase();
-  return values.some((value) => value.trim().length >= 4 && payload.includes(value.trim().toLocaleLowerCase()));
+  const jobRequirements = request.jobRequirements.toLocaleLowerCase();
+  const includesValue = (text: string, value: string) => value.trim().length >= 4
+    && text.includes(value.trim().toLocaleLowerCase());
+  return values.some((value) => includesValue(payload, value))
+    || jobRequirementValues.some((value) => includesValue(jobRequirements, value));
 }
 
 export function buildCloudPrompt(input: CloudTailoringRequest): string {
@@ -223,8 +242,26 @@ export function parseResumePatch(text: string, expectedSectionId: string, expect
   return value as ResumePatch;
 }
 
+export function normalizeApprovedResumePatch(value: unknown): ApprovedResumePatch | undefined {
+  const source = value && typeof value === "object" ? value as Record<string, unknown> : {};
+  if (
+    source.sectionId !== "selected-section" ||
+    !["originalText", "proposedText", "reason", "resumeId", "jobSourceUrl"].every((key) => typeof source[key] === "string" && Boolean(String(source[key]).trim())) ||
+    (source.exportedFileName !== undefined && typeof source.exportedFileName !== "string")
+  ) return undefined;
+  return {
+    sectionId: "selected-section",
+    originalText: String(source.originalText).slice(0, 6000),
+    proposedText: String(source.proposedText).slice(0, 6000),
+    reason: String(source.reason).slice(0, 1000),
+    resumeId: String(source.resumeId).slice(0, 200),
+    jobSourceUrl: String(source.jobSourceUrl).slice(0, 2000),
+    ...(source.exportedFileName ? { exportedFileName: String(source.exportedFileName).slice(0, 240) } : {})
+  };
+}
+
 export function pickBestMatch(results: MatchResult[]): MatchResult {
-  if (!results.length) throw new Error("No résumé scores were produced.");
+  if (!results.length) throw new Error("No resume scores were produced.");
   return results.reduce((best, result) => result.score > best.score ? result : best);
 }
 

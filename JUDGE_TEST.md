@@ -1,28 +1,51 @@
-# Job Copilot 1.0 judge test
+# Job CoPilot — judge test
 
-The public repository and production ZIP do not contain an App Check debug token. The public build is deliberately local-only. The organizer provides the private judge ZIP through Devpost's private testing instructions; it uses Firebase's documented debug-token exchange without loading the reCAPTCHA script blocked by Manifest V3. Never publish this build or token.
+Use the organizer-provided **private judge ZIP**. It contains a dedicated App Check debug token and must not be published.
 
-1. Extract the organizer-provided private judge ZIP and open `chrome://extensions`.
-2. Enable Developer mode and choose **Load unpacked**.
-3. Select the extracted extension directory.
-4. Pin the extension and click it to open the side panel.
-5. Confirm the notice says **Private judge build** and the Gemini Nano availability status is visible.
-6. Choose **Analyze on device** and verify the source badge reads **ON DEVICE**.
-7. Choose **Load fictional judge demo**, then **Review exact cloud request**, and inspect the displayed content.
-8. Choose **Keep it local** and verify no cloud result is produced.
-9. Reopen the request, approve it and verify the source badge reads **IN CLOUD** and the original section is unchanged.
-10. Open a harmless test application form with empty first name, last name, email, phone, and demographic fields.
-11. Click the extension toolbar icon again after navigating so Chrome grants temporary access to the new page.
-12. Choose **Scan application form**, inspect the exact local preview, and approve it.
-13. Verify supported contact fields are filled, existing and demographic fields remain unchanged, and the form is not submitted.
-14. Choose **Record current job as applied**, change its status, close and reopen the panel, and verify the single local record persists without duplication.
-15. After an approved non-fictional rewrite, choose **Download tailored DOCX** and verify a new local copy is downloaded while the original file remains unchanged. Re-import the selected résumé once if this build predates local source-file storage.
+## Install
 
-If Gemini Nano is unavailable, the local test must say that nothing was sent to the cloud. The cloud test remains a separate, explicit action.
+1. Extract the ZIP.
+2. Open `chrome://extensions`.
+3. Enable Developer mode and choose **Load unpacked**.
+4. Select the extracted directory.
+5. Pin Job CoPilot and open its side panel.
+6. Confirm the footer shows the expected version and **Private Judge**.
+7. Confirm the progress bar starts at **Step 1 of 5 · Review job**.
 
-## Public-package check
+## Guided fictional application
 
-1. Build with `npm run verify` and load `dist/`.
-2. Confirm the notice says **Public build** and cloud tailoring is disabled.
-3. Confirm local résumé import, vault, job reading, autofill review, tracking, and DOCX storage remain available.
-4. Confirm Chrome's extension diagnostics show no attempt to load `recaptcha/enterprise.js`.
+1. Open **AI status and test result** and choose **Open fictional test page**.
+2. In Job CoPilot, choose **Review this page** and confirm the fictional Northstar Health role is detected.
+3. In **My details**, import one or more fictional/test DOCX resumes and save test contact details.
+4. Return to **Apply** and confirm Job CoPilot recommends a resume and shows improvement suggestions. Keep it or choose another resume.
+5. Choose **Upload selected resume**. Confirm the selected DOCX is attached or a clear manual-upload instruction appears.
+6. Choose **Fill application**.
+7. Confirm the badge shows **ON DEVICE** when Nano is available. If Nano is unavailable, confirm the UI visibly states that cloud Gemini is being used and the badge changes to **IN CLOUD**.
+8. Confirm known fields are completed without overwriting existing values.
+9. When Job CoPilot asks why the candidate is interested, answer on the fictional page. Confirm Job CoPilot saves the eligible answer locally and resumes automatically.
+10. Confirm it advances through **Continue to Next Step** and stops at **Review application**.
+11. Confirm it does not click **Submit Application**. The demo page also prevents submission.
+12. Confirm the progress bar reads **Step 5 of 5 · Review and submit**.
+
+## Resume improvement
+
+1. Choose **Refresh resume suggestions**.
+2. Confirm the recommended resume and evidence are grounded in the imported DOCX and reviewed job.
+3. Keep **Cloud first** selected, inspect the exact request, and choose **Keep it offline** once. Confirm Nano prepares the wording and the badge reads **ON DEVICE**.
+4. Reopen the request, approve it, and confirm cloud Gemini prepares the wording and the badge reads **IN CLOUD**.
+5. Review the proposed wording and choose **Confirm changes and create resume**.
+6. Confirm the new DOCX changes only the approved section.
+7. Re-run the fictional application and confirm the approved tailored copy is the uploaded filename.
+
+## Required safety checks
+
+- Existing field values are preserved.
+- Password, SSN, financial, signature, attestation, and CAPTCHA fields are not autofilled or learned.
+- Veteran-status, disability, and race or ethnicity values are reused only after the human supplies them and never appear in an AI request.
+- An invalid or invented AI action is rejected.
+- A stalled page stops with one human instruction instead of looping.
+- No application history or submitted-application tracking exists.
+- The public ZIP contains no debug token and disables cloud Gemini.
+- Chrome diagnostics show no attempt to load `recaptcha/enterprise.js`.
+
+After judging, revoke the dedicated App Check debug token.

@@ -1,117 +1,95 @@
-# Job Copilot 1.0 — owner acceptance test
+# Job CoPilot — owner acceptance test
 
-Use the installed private debug build for this test. Keep the Chrome side panel visible. Stop and report the exact step if the observed result differs from the expected result.
+Use the current public build with the side panel visible for the first pass. Do not use a real employer form initially, and never click final Submit during testing.
 
-This test does not submit an employer application. Cloud tailoring sends only the exact professional content shown in the consent window after you approve it.
+## 1. Release identity
 
-## 1. Start cleanly
-
-1. Open `chrome://extensions` and reload **InDigitual Hybrid Job Copilot (Debug)**.
+1. Reload the current unpacked extension.
 2. Open the side panel.
-3. Confirm the top shows **NOT RUN**, the Gemini Nano status, and the private judge-build notice.
+3. Confirm the footer version and **Public** label.
+4. Confirm Nano availability and the On device / Cloud badge are visible.
+5. Confirm the progress bar starts at **Step 1 of 5 · Review job**.
+6. On a careers page with an embedded ATS form, confirm Job CoPilot reads the job title and fields inside the ATS frame rather than an unrelated contact form around it.
 
-Expected: no new reCAPTCHA content-security-policy error appears.
+Expected: no extension error and no remote reCAPTCHA script request.
 
-## 2. Load the five résumé variants
+## 2. Local setup
 
-Choose these five DOCX files together:
+1. Import five fictional DOCX resume variants.
+2. Confirm five complete offline copies are reported.
+3. Review and save common application details.
+4. Close and reopen the panel.
 
-1. `Yahya_Zia_Business_Architect.docx`
-2. `Yahya_Zia_Enterprise_Architect.docx`
-3. `Yahya_Zia_Enterprise_Transformation_and_AI_Enablement.docx`
-4. `Yahya_Zia_Healthcare.docx`
-5. `Yahya_Zia_Requirements_and_Process_Engineer.docx`
+Expected: resumes and details persist locally. No application-history section exists.
 
-Expected: the panel lists five locally stored résumés. No résumé is uploaded to Firebase or Gemini Cloud.
+## 3. Fictional page understanding
 
-## 3. Finish the local candidate vault
+1. Choose **Open fictional test page**.
+2. Choose **Review this page**.
+3. Inspect the detected title, company, description, and source.
 
-Review every saved value. Complete the remaining questions shown by the panel, then choose **Save locally**.
+Expected: Senior Business Transformation Architect at Northstar Health is saved locally.
 
-Expected: the values remain in this Chrome profile and are not included in either AI prompt.
+Progress expected: Step 1 becomes completed and **Step 2 of 5 · Improve resume** becomes current.
 
-## 4. Read a real job
+## 4. Nano-first application flow
 
-1. Open one real job posting in a normal HTTPS tab.
-2. Reopen Job Copilot and choose **Read current job page**.
-3. Correct the title, company, or description if needed.
-4. Choose **Save reviewed job locally**.
+1. Confirm Nano compares the available resumes after page review and recommends one.
+2. Review the suggested improvements. Keep the recommendation or choose another resume.
+   - To skip changes, choose **Use original resume**.
+3. Choose **Upload selected resume** and confirm the selected DOCX is attached. If automatic upload is unavailable, confirm Job CoPilot asks for a manual upload.
+4. Choose **Fill application** and confirm known fields are filled.
+5. Answer the new interest question on the fictional page.
 
-Expected: the saved title, company, and description match the visible posting.
+Expected: Job CoPilot gives one instruction, saves the eligible answer locally, resumes by itself, advances, and stops at Review application without submitting.
 
-## 5. Run on-device matching
+Progress expected: the bar advances through Resume and Fill, then reaches **Step 5 of 5 · Review and submit**.
 
-Choose **Analyze and prepare on device**.
+## 5. Cloud fallback
 
-Expected:
+Repeat later with the private judge build on a Chrome profile or computer where Nano is unavailable.
 
-- The badge changes to **ON DEVICE**.
-- One of the five résumés is recommended.
-- The learned professional profile and skills are accurate.
-- The proposed job requirement, résumé section, and evidence are exact excerpts from the reviewed sources.
-- Nothing is sent to cloud AI.
+Expected: the private judge build visibly switches to cloud Gemini for resume selection and task decisions. The public build fails closed and asks the human. Field values and candidate-vault content do not appear in the task-routing prompt.
 
-## 6. Review the minimized cloud request
+## 6. Grounded resume improvement
 
-1. Review and, if necessary, edit the three professional fields.
-2. Choose **Review exact cloud request**.
-3. Confirm the consent window contains only the displayed job requirements, one résumé section, and verified evidence.
-4. Confirm it contains no name, email, phone, address, citizenship, sponsorship, clearance, salary, veteran, disability, demographic, or EEO answer.
-5. Choose **Keep it local** once.
+1. Return to the job page and choose **Refresh resume suggestions**.
+2. Confirm the recommendation and selected evidence are grounded in the job and resume.
+3. Keep **Cloud first** selected. In the public build, confirm the unavailable cloud route automatically switches to Nano and displays **ON DEVICE**.
+4. Review the proposed wording, then choose **Confirm changes and create resume**.
+5. Inspect the new DOCX.
 
-Expected: the window closes, no cloud result appears, and the badge does not change to **IN CLOUD**.
+Expected: only the confirmed section changes; the original DOCX remains unchanged. The public build completes this path without a cloud token.
 
-## 7. Approve one cloud rewrite
+## 7. Recovery and safety
 
-Open the exact request again and choose **Approve cloud request**.
+Verify each condition:
 
-Expected:
+- An existing field is not overwritten.
+- A Country picker receives **United States**, never the saved phone number.
+- Filled text and phone fields clear their required-field errors.
+- An invisible reCAPTCHA anchor does not stop the workflow; only a visible human challenge does.
+- Unknown questions are sent to the human one at a time.
+- Login and CAPTCHA pause the controller.
+- SSN, banking, signature, and attestation questions remain human-only and are not learned.
+- Veteran-status, disability, and race or ethnicity answers are remembered only after the human supplies them, reused exactly, and kept out of AI requests.
+- A Continue button that does not change the page produces a recovery instruction.
+- Three identical task states stop the loop.
+- Final Submit is never clicked.
 
-- The badge changes to **IN CLOUD**.
-- The proposed rewrite uses only the verified evidence.
-- It does not invent a title, employer, metric, skill, certification, or outcome.
-- The original résumé remains unchanged.
+## 8. Supported ATS smoke tests
 
-## 8. Download and inspect the tailored résumé
+Without submitting, open one test or disposable application on each available platform: Breezy, Workday, Greenhouse, Lever, and one ordinary HTML form.
 
-1. Choose **Download tailored DOCX**.
-2. Open the new file in Microsoft Word.
-3. Compare the changed section with the approved cloud result.
-4. Check headings, bullets, spacing, page breaks, headers, and footers.
-
-Expected: only the approved section changed and the original DOCX is untouched.
-
-## 9. Test reviewed autofill without submitting
-
-1. Open an application form for the reviewed job.
-2. Reopen Job Copilot and choose **Scan application form**.
-3. Inspect every proposed field.
-4. Approve the fill.
-
-Expected: supported empty contact fields are filled; existing answers, password fields, uploads, demographic and EEO questions, and the employer's Submit button are untouched.
-
-## 10. Test local tracking and persistence
-
-1. Choose **Record current job as applied** only if the application was actually submitted by you; otherwise leave it unrecorded for this test.
-2. If recorded, update its status once.
-3. Close and reopen the panel.
-
-Expected: the local record persists once without duplication and retains its status and tailored résumé filename.
+Expected: labels are detected, the resume control is found even when visually hidden, safe Next/Continue controls work, and unsupported custom controls produce a human handoff rather than a false success.
 
 ## Final owner decisions
 
-- [ ] The recommended résumé and learned profile are accurate.
-- [ ] The cloud payload is acceptably minimized.
-- [ ] The rewrite contains no invented claim.
-- [ ] The tailored DOCX looks correct in Word.
-- [ ] Reviewed autofill changes only approved fields.
-- [ ] The tracker behavior is accurate.
-- [ ] Job Copilot 1.0 is approved for the judge demo.
-
-## Separate distribution checks
-
-These do not block the owner acceptance test:
-
-- Test the unavailable-Nano route on a separate judge-like computer.
-- Complete Chrome Web Store publisher registration when public distribution begins.
-- Build the final private judge ZIP with the real registered App Check debug token and share it only through private Devpost testing instructions.
+- [ ] Nano-first and cloud-fallback behavior are visibly accurate.
+- [ ] Resume selection is reasonable.
+- [ ] No invented professional claim appears.
+- [ ] The tailored DOCX looks correct.
+- [ ] Human answers are saved and reused appropriately.
+- [ ] Sensitive information remains protected.
+- [ ] The extension stops at final review.
+- [ ] Job CoPilot is approved for the judge demo.

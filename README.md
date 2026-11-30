@@ -1,60 +1,57 @@
-# InDigitual Ventures — Job Copilot 1.0
+# InDigitual Ventures — Job CoPilot
 
-Release candidate for the Google #BuildHybridAI 2026 hackathon. The Chrome extension provides two deliberately separate Firebase AI Logic paths:
+Chrome side-panel extension for the Google #BuildHybridAI 2026 hackathon. Job CoPilot keeps routine application work local and uses Gemini Nano first for application guidance. Resume rewriting uses consented cloud Gemini first when protected cloud access is available and automatically falls back to Nano on-device.
 
-- `ONLY_ON_DEVICE` for private résumé matching with Gemini Nano in Chrome.
-- `ONLY_IN_CLOUD` only after the user previews and approves the exact professional content being transmitted.
+## What it does
 
-The interface reports the inference source and never silently falls back from local to cloud.
+- Stores up to five DOCX resumes in local IndexedDB.
+- Stores reusable candidate details and eligible answers in the Chrome profile.
+- Reads and reviews the open job page.
+- Shows a persistent five-step progress bar with the current action and next instruction.
+- Uses Gemini Nano to recommend the strongest resume, identify improvements, and choose each next application action.
+- Uses cloud Gemini as the private-judge fallback when Nano cannot guide an application step.
+- Uses cloud Gemini first for approved resume wording and Nano automatically when cloud AI is unavailable or the user chooses Local only.
+- Lets the human accept the recommended resume or choose another, then explicitly request an upload.
+- Fills known fields, remembered answers, and compatible custom dropdowns.
+- Shows proposed resume wording before the human confirms and creates a new tailored DOCX.
+- Waits for the human at login, CAPTCHA, unknown or sensitive questions, signatures, attestations, and final Submit.
+- Supports Breezy, Workday, Greenhouse, Lever, and ordinary HTML forms through one guarded controller.
+- Does not track submitted applications, outcomes, or application history.
 
-## Current scope
+The interface always shows whether an AI result ran **ON DEVICE** or **IN CLOUD**. Contact details, passwords, SSNs, financial details, CAPTCHA content, signatures, and demographic answer values are never included in AI task-routing prompts. Exact veteran-status, disability, and race or ethnicity choices may be remembered and reused locally when the user supplies them.
 
-- Manifest V3 side-panel extension
-- Fictional job and résumé fixtures
-- Local-only import and storage of up to five DOCX résumés
-- Local candidate vault that shows the remaining reusable application questions
-- On-demand local extraction and review of the active job page
-- Structured local résumé recommendation and professional profile
-- Local selection of an exact job requirement, résumé section, and supporting evidence
-- Consent-gated cloud rewrite of only that reviewed professional content
-- Local creation and download of a tailored DOCX copy after an approved rewrite
-- User-reviewed local autofill that preserves existing answers and never submits
-- Local application tracking with duplicate prevention and outcome updates
-- Explicit cloud choice when Gemini Nano is unavailable
-- Production and private debug builds
-- Packaged ZIP for judge installation
-- End-to-end owner acceptance script
-
-Original DOCX files are stored in extension-local IndexedDB when imported. Existing text-only imports must be re-imported once before their first tailored download; the file remains local.
-
-## Build
+## Build and test
 
 ```text
 npm install
 npm run verify
 ```
 
-Load `dist/` from `chrome://extensions` with Developer mode enabled. The public build keeps local features available and disables cloud tailoring because Manifest V3 cannot load the web reCAPTCHA attestation script.
+Load `dist/` from `chrome://extensions` with Developer mode enabled. The public build supports the complete Nano-powered local flow, including grounded resume rewriting, and fails closed for cloud access. Cloud Gemini is enabled only in the separately packaged private judge build.
 
-For a private App Check debug build:
+For the final paired release, place the dedicated registered App Check judging token in `JOB_COPILOT_APP_CHECK_DEBUG_TOKEN`, then run:
 
 ```text
-npm run build:debug
+npm run release
 ```
 
-For a portable private judge build, set `JOB_COPILOT_APP_CHECK_DEBUG_TOKEN` to an already registered token, then run `npm run build:judge` and `npm run package`. The separate `-private-judge.zip` filename prevents confusion with the public package. The build fails if the token is missing, and the generated `dist/` and `release/` directories are ignored.
+This produces matching public and private judge ZIPs, verifies their shared assets, and restores the public build in `dist/`. Never publish or commit the private judge ZIP or token. Revoke the token after judging.
 
-Never publish a debug build or commit an App Check debug token. A private judge build and token may be shared only through Devpost's private testing instructions.
+## Judge demo
 
-## End-to-end acceptance
+`judge-demo.html` is included in `dist/` and every ZIP. Choose **Open fictional test page** from the extension's AI status section. The page is fictional, makes no network requests, and prevents form submission. It covers known fields, a hidden DOCX upload, a new human question, safe page navigation, and the final review boundary.
 
-Follow `END_TO_END_TEST.md` to test the complete product with the five résumé variants, a real job page, local matching, explicit cloud consent, tailored DOCX export, reviewed autofill, local tracking, and persistence. The test never submits an employer application.
+Follow [JUDGE_TEST.md](JUDGE_TEST.md) for the short judge flow, [END_TO_END_TEST.md](END_TO_END_TEST.md) for owner acceptance, and [RELEASE_EVIDENCE_1.0.24.md](RELEASE_EVIDENCE_1.0.24.md) for the current verified release status.
 
-## Privacy boundary
+## Privacy and safety boundaries
 
-Imported DOCX résumés, the locally learned professional profile, candidate-vault answers, and reviewed job pages remain in the user's Chrome profile. The on-device model recommends a résumé and selects exact excerpts for tailoring; it does not silently fall back to cloud AI. Vault answers are not included in either AI path. Local autofill scans only visible form fields after a click, previews the proposed values, preserves existing answers, excludes sensitive demographic and EEO fields, and never submits. Cloud tailoring receives only the exact job requirement, one résumé section, and verified professional evidence the user reviews and approves. It never receives a full stored résumé or candidate vault. After an approved rewrite, the extension replaces that exact original section in a local DOCX copy and refuses missing or ambiguous matches. A fictional one-click payload remains available for judge testing.
+- Nano-first task routing sends only page structure: labels, filled/not-filled state, buttons, and ATS type.
+- If Nano is unavailable in the private judge build, cloud Gemini may inspect job and professional resume content for matching. Candidate-vault and field values remain excluded.
+- Resume rewriting uses the same grounded request for cloud Gemini and Nano: exact job requirements, one resume section, and verified evidence.
+- Sensitive and demographic answers are never inferred. Veteran-status, disability, and race or ethnicity choices are reused only when the user previously supplied the exact answer, and those values remain local.
+- The extension never clicks final Submit.
+- The original DOCX is never overwritten.
 
 ## License
 
 Apache-2.0. Copyright 2026 InDigitual, LLC.
-

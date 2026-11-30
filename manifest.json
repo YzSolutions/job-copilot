@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "InDigitual Hybrid Job Copilot",
-  "version": "1.0.0",
-  "description": "Match resumes locally, review autofill, tailor one approved section, and download a private DOCX copy.",
+  "name": "InDigitual Ventures — Job CoPilot",
+  "version": "1.0.24",
+  "description": "Recommend and tailor a resume, upload it on request, and guide applications safely to final review.",
   "minimum_chrome_version": "139",
   "permissions": ["sidePanel", "storage", "activeTab", "scripting"],
+  "optional_host_permissions": ["https://*/*"],
   "action": {
-    "default_title": "Open Hybrid Job Copilot"
+    "default_title": "Open Job CoPilot"
   },
   "background": {
     "service_worker": "background.js",

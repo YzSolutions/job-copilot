@@ -1,6 +1,6 @@
 {
   "name": "indigitual-hybrid-job-copilot",
-  "version": "1.0.0",
+  "version": "1.0.24",
   "private": true,
   "description": "Privacy-visible hybrid AI job application copilot for the Google #BuildHybridAI 2026 hackathon",
   "type": "module",
@@ -9,6 +9,7 @@
     "build:debug": "node scripts/build.mjs --debug",
     "build:judge": "node scripts/build.mjs --judge",
     "package": "node scripts/package.mjs",
+    "release": "node scripts/release.mjs",
     "pretest": "node scripts/test-build.mjs",
     "test": "node --test test/*.test.js",
     "typecheck": "tsc --noEmit",
